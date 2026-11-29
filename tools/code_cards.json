@@ -1,0 +1,149 @@
+[
+  {
+    "name": "code_01",
+    "title": "Типы контейнеров",
+    "subtitle": "Типы ключа и значения задаются при компиляции.",
+    "code": "// Множества: только ключ.\nstd::set<std::string> guests;\nstd::set<int> passes;\n\n// Ключ → связанное значение.\nstd::map<std::string, int> prices;",
+    "stage": 1
+  },
+  {
+    "name": "code_02",
+    "title": "Обход множества",
+    "subtitle": "От begin() до end(); *it читает элемент.",
+    "code": "// begin — начало; end — граница.\nstd::set<int> numbers{30, 10, 20};\n\n// Проверяем границу до разыменования.\nfor (auto it = numbers.begin(); it != numbers.end(); ++it) {\n    // *it — элемент, ++it — следующий элемент.\n    std::cout << *it << '\\n';\n}",
+    "stage": 1
+  },
+  {
+    "name": "code_03",
+    "title": "Вставка, поиск, удаление",
+    "subtitle": "insert возвращает пару: итератор и признак вставки.",
+    "code": "// Имена уникальны и упорядочены.\nstd::set<std::string> names{\"Ivan\", \"Anna\", \"Boris\"};\nauto [it, inserted] = names.insert(\"Anna\");\n\n// it указывает на Anna; inserted == false (ключ уже был).\n// find возвращает end(), если ключа нет.\nif (auto pos = names.find(\"Boris\"); pos != names.end()) {\n    std::cout << *pos << '\\n';\n}\n\n// Удаляем ключ, а не позицию по номеру.\nnames.erase(\"Ivan\");",
+    "stage": 1
+  },
+  {
+    "name": "code_04",
+    "title": "Счётчики слов",
+    "subtitle": "operator[] создаёт отсутствующий счётчик с нулём.",
+    "code": "// Перебираем все слова.\nstd::map<std::string, int> counts;\nfor (const auto& word : words) {\n    // Нет ключа? Создаём int{}; затем увеличиваем.\n    ++counts[word];\n}",
+    "stage": 1
+  },
+  {
+    "name": "code_05",
+    "title": "Порядок ключей",
+    "subtitle": "Тип компаратора задаётся шаблонным параметром.",
+    "code": "// По умолчанию std::less<int>.\nstd::set<int> ascending{82, 95, 71};\n\n// Тот же тип ключа, другое правило порядка.\nstd::set<int, std::greater<int>> descending{82, 95, 71};",
+    "stage": 1
+  },
+  {
+    "name": "code_06",
+    "title": "Свой компаратор",
+    "subtitle": "При равных баллах сравниваем имена.",
+    "code": "// true: a должно быть раньше b.\nstruct ByScore {\n    bool operator()(const Student& a, const Student& b) const {\n        // Основной критерий: больше баллов — раньше.\n        if (a.points != b.points) {\n            return a.points > b.points;\n        }\n\n        // При равенстве баллов: имя по алфавиту.\n        return a.name < b.name;\n    }\n};\nstd::set<Student, ByScore> students;",
+    "stage": 1
+  },
+  {
+    "name": "code_07",
+    "title": "Запрос диапазона",
+    "subtitle": "Две границы, затем последовательный обход.",
+    "code": "// lower_bound: первый ключ не меньше границы.\nauto first = requests.lower_bound(15);\n\n// Правая граница не входит в диапазон.\nauto last  = requests.lower_bound(35);\nfor (auto it = first; it != last; ++it) {\n    // first — ключ, second — значение пары.\n    std::cout << it->first << '\\n';\n}",
+    "stage": 1
+  },
+  {
+    "name": "code_08",
+    "title": "Свой ключ",
+    "subtitle": "RoomHash вычисляет хеш, RoomEqual проверяет равенство.",
+    "code": "// Передаём типы двух функторов.\nstd::unordered_map<Room, std::string, RoomHash, RoomEqual> guests;",
+    "stage": 1
+  },
+  {
+    "name": "code_09",
+    "title": "Проверка дубликата",
+    "subtitle": "insert().second сообщает, добавился ли ключ.",
+    "code": "// Проверяем поток событий, ключ — ID события.\nstd::unordered_set<std::string> seen;\nfor (const auto& id : {\"A7\", \"B2\", \"A7\", \"C9\"}) {\n    // second == false, если ключ уже существует.\n    if (seen.insert(id).second) {\n        std::cout << id << \": new\\n\";\n    } else {\n        std::cout << id << \": duplicate\\n\";\n    }\n}",
+    "stage": 1
+  },
+  {
+    "name": "code_10",
+    "title": "Словарь без порядка",
+    "subtitle": "Считаем частоты без требования сортировки ключей.",
+    "code": "// Повтор увеличивает существующий счётчик.\nstd::unordered_map<std::string, int> counts;\nfor (const auto& word : {\"cat\", \"dog\", \"cat\", \"bird\", \"dog\"}) {\n    // Ключа нет — создаём счётчик с нулём.\n    ++counts[word];\n}",
+    "stage": 1
+  },
+  {
+    "name": "code_11",
+    "title": "Плохой хеш",
+    "subtitle": "Все ключи получают один хеш; поиск ухудшается.",
+    "code": "// Все ключи направляются в одну корзину.\nstruct ConstantHash {\n    std::size_t operator()(int) const noexcept {\n        return 0;\n    }\n};\nstd::unordered_set<int, ConstantHash, CountEqual> keys;",
+    "stage": 1
+  },
+  {
+    "name": "code_12",
+    "title": "Управляем ростом",
+    "subtitle": "rehash — корзины, reserve — число элементов.",
+    "code": "// Не изменяем число элементов.\nkeys.rehash(keys.bucket_count() * 2); // Запрашиваем больше корзин.\n// Порог нагрузки для будущего роста.\nkeys.max_load_factor(0.5f);\nkeys.reserve(100);                    // Планируем 100 элементов.",
+    "stage": 1
+  },
+  {
+    "name": "code_13",
+    "title": "Активный тип variant",
+    "subtitle": "index() сообщает номер типа; get<I> извлекает значение.",
+    "code": "std::variant<int, std::string> value = 42;\n\n// int — первая альтернатива (номер 0).\nstd::cout << value.index();       // 0\nstd::cout << std::get<0>(value);  // 42\n\n// std::string — вторая альтернатива (номер 1).\nvalue = std::string{\"hello\"};\nstd::cout << value.index();       // 1\nstd::cout << std::get<1>(value);   // hello\n\n// get_if проверяет активность альтернативы.\nif (const auto* p = std::get_if<std::string>(&value)) {\n    std::cout << *p;\n}",
+    "stage": 2
+  },
+  {
+    "name": "code_14",
+    "title": "Два вида записей",
+    "subtitle": "Файл: размер. Папка: список непосредственных детей.",
+    "code": "// Типы альтернатив известны заранее.\nstruct File {\n    std::string name;\n    std::size_t bytes;\n};\n\nstruct Folder {\n    std::string name;\n    std::vector<std::string> children;\n};\n\n// Каждый Entry хранит только одну альтернативу.\nusing Entry = std::variant<File, Folder>;",
+    "stage": 2
+  },
+  {
+    "name": "code_15",
+    "title": "Обработчик альтернатив",
+    "subtitle": "visit выбирает подходящую перегрузку operator().",
+    "code": "// Две перегрузки — два разных действия.\nstruct PrintEntry {\n    void operator()(const File& f) const {\n        std::cout << f.name << \": \" << f.bytes;\n    }\n\n    void operator()(const Folder& d) const {\n        std::cout << d.name << \"/\\n\";\n\n        for (const auto& child : d.children) {\n            std::cout << child << '\\n';\n        }\n    }\n};\n\nstd::visit(PrintEntry{}, entry);",
+    "stage": 2
+  },
+  {
+    "name": "code_16",
+    "title": "Компоненты пути",
+    "subtitle": "Лексические операции не открывают файл.",
+    "code": "// path описывает расположение файла.\nnamespace fs = std::filesystem;\nfs::path p = \"src/main.cpp\";\np.filename();   // main.cpp\np.stem();       // main\np.extension();  // .cpp\nfs::path{\"docs\"} / \"notes.txt\"; // соединение компонентов",
+    "stage": 2
+  },
+  {
+    "name": "code_17",
+    "title": "Обход одного уровня",
+    "subtitle": "directory_iterator перечисляет непосредственных детей.",
+    "code": "// На вложенные уровни не спускаемся.\nfor (const auto& entry : fs::directory_iterator(root)) {\n    // entry содержит путь к текущей записи.\n    std::cout << entry.path().filename() << '\\n';\n}",
+    "stage": 2
+  },
+  {
+    "name": "code_18",
+    "title": "Рекурсивный фильтр",
+    "subtitle": "Сначала тип записи, затем расширение.",
+    "code": "// Обходим и вложенные каталоги.\nfor (const auto& entry : fs::recursive_directory_iterator(root)) {\n    // Пропускаем ссылки и не-обычные файлы.\n    if (entry.is_symlink() || !entry.is_regular_file()) {\n        continue;\n    }\n\n    // Проверяем последнее расширение имени.\n    if (entry.path().extension() == \".txt\") {\n        std::cout << entry.path() << '\\n';\n    }\n}",
+    "stage": 2
+  },
+  {
+    "name": "code_19",
+    "title": "Записи файлового каталога",
+    "subtitle": "Один тип Entry объединяет две альтернативы.",
+    "code": "// vector хранит объекты одного типа Entry.\nstruct File {\n    fs::path path;\n    std::uintmax_t bytes;\n};\n\nstruct Directory {\n    fs::path path;\n    std::vector<fs::path> children;\n};\n\n// File или Directory — одна активная альтернатива.\nusing Entry = std::variant<File, Directory>;\nstd::vector<Entry> entries;",
+    "stage": 2
+  },
+  {
+    "name": "code_20",
+    "title": "Добавляем файл в каталог",
+    "subtitle": "Сохраняем индекс и обновляем статистику и поиск.",
+    "code": "// Позиция будущей записи.\nconst auto position = entries.size();\nentries.emplace_back(File{relative, bytes});\n\n// Обновляем счётчик файлов и суммарный размер.\nauto& group = stats[ext];\n++group.count;\ngroup.bytes += bytes;\nextensions.insert(ext);\n\n// Все индексы записей с данным именем.\nauto& matches = by_name[name];\n\n// Если имя уже встречалось, отмечаем повтор.\nif (!matches.empty()) {\n    repeated_names.insert(name);\n}\nmatches.push_back(position);",
+    "stage": 2
+  },
+  {
+    "name": "code_21",
+    "title": "Поиск по имени",
+    "subtitle": "find не вставляет отсутствующий ключ; visit печатает запись.",
+    "code": "// Не создаём новую запись для отсутствующего имени.\nif (auto it = by_name.find(query); it != by_name.end()) {\n    // Один ключ может соответствовать нескольким файлам.\n    for (auto position : it->second) {\n        std::visit(PrintEntry{}, entries[position]);\n    }\n}",
+    "stage": 2
+  }
+]

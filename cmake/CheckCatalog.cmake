@@ -1,0 +1,11 @@
+execute_process(COMMAND "${PROGRAM}" "${ROOT}" notes.txt
+    RESULT_VARIABLE result OUTPUT_VARIABLE output ERROR_VARIABLE error)
+if(NOT result EQUAL 0)
+    message(FATAL_ERROR "Catalog failed: ${error}")
+endif()
+foreach(expected IN ITEMS "Extensions: 6" ".txt: 2 files, 17 B" "docs/notes.txt" "Repeated names: 1" "Repeated: notes.txt" "[none]: 2 files, 20 B" "docs\" [dir, 2 entries]" "src\" [dir, 2 entries]" "child: \"README.md\"" "child: \"notes.txt\"" "child: \"UTIL.HPP\"" "child: \"main.cpp\"")
+    string(FIND "${output}" "${expected}" position)
+    if(position EQUAL -1)
+        message(FATAL_ERROR "Missing expected text '${expected}' in: ${output}")
+    endif()
+endforeach()

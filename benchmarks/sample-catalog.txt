@@ -1,0 +1,27 @@
+Extensions: 6
+[none]: 2 files, 20 B
+.HPP: 1 files, 7 B
+.cpp: 1 files, 25 B
+.gz: 1 files, 20 B
+.md: 1 files, 7 B
+.txt: 2 files, 17 B
+Search: notes.txt
+"docs/notes.txt" (6 B)
+"notes.txt" (11 B)
+Repeated names: 1
+Repeated: notes.txt
+All entries:
+"docs" [dir, 2 entries]
+  child: "README.md"
+  child: "notes.txt"
+"docs/README.md" (7 B)
+"docs/notes.txt" (6 B)
+"src" [dir, 2 entries]
+  child: "UTIL.HPP"
+  child: "main.cpp"
+"src/UTIL.HPP" (7 B)
+"src/main.cpp" (25 B)
+"archive.tar.gz" (20 B)
+"notes.txt" (11 B)
+"LICENSE" (13 B)
+".gitignore" (7 B)

@@ -1,0 +1,4 @@
+N=128 tree less/find=8.17969 hash/find=1 equal/find=1
+N=1024 tree less/find=11.2227 hash/find=1 equal/find=1
+N=8192 tree less/find=14.2881 hash/find=1 equal/find=1
+N=65536 tree less/find=17.4169 hash/find=1 equal/find=1
